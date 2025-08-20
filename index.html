@@ -1,0 +1,254 @@
+// Fix: Add missing React import to resolve "ReferenceError: React is not defined".
+// Keep JSX-only component (no <!DOCTYPE>/<html>/<body>) and retain + expand self-tests.
+
+import React, { useEffect } from 'react';
+
+export default function Portfolio() {
+  // --- Lightweight runtime checks ("test cases") ---
+  useEffect(() => {
+    try {
+      const root = document.querySelector('.pf.pf-body');
+      const mustExist = [
+        'pf-name',
+        'pf-tagline',
+        'pf-bio',
+        'pf-skills',
+        'pf-projects',
+        'pf-footer',
+        'skills-title',
+        'projects-title',
+      ];
+
+      // Test 1: Required elements exist
+      mustExist.forEach((id) => {
+        const el = document.getElementById(id);
+        console.assert(!!el, `Missing required element: #${id}`);
+      });
+
+      // Test 2: Non-empty critical text
+      const nameText = document.getElementById('pf-name')?.textContent?.trim();
+      const taglineText = document.getElementById('pf-tagline')?.textContent?.trim();
+      console.assert(nameText && nameText.length > 0, 'Name text should not be empty');
+      console.assert(taglineText && taglineText.length > 0, 'Tagline text should not be empty');
+
+      // Test 3: Project cards count (expect at least 5 placeholders)
+      const projectCards = document.querySelectorAll('.project');
+      console.assert(projectCards.length >= 5, `Expected >= 5 project cards, got ${projectCards.length}`);
+
+      // Test 4: Section accessibility wiring
+      const skillsTitle = document.getElementById('skills-title');
+      const projectsTitle = document.getElementById('projects-title');
+      console.assert(
+        skillsTitle?.textContent?.includes('Skills'),
+        'Skills section title should include the word "Skills"'
+      );
+      console.assert(
+        projectsTitle?.textContent?.includes('Projects'),
+        'Projects section title should include the word "Projects"'
+      );
+
+      // Test 5: Root animation present
+      const anim = root ? window.getComputedStyle(root).animationName : 'none';
+      console.assert(anim && anim !== 'none', 'Root should have a running background animation');
+
+      // Test 6: Footer year is 4-digit number
+      const yearMatch = document.querySelector('#pf-footer')?.textContent?.match(/\b(20\d{2})\b/);
+      console.assert(!!yearMatch, 'Footer should contain a 4-digit year starting with 20');
+
+      console.log('Portfolio self-check: All tests executed.');
+    } catch (e) {
+      console.warn('Portfolio self-check warning:', e);
+    }
+  }, []);
+
+  return (
+    <>
+      <style>{`
+        /* --- Global Styles --- */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        .pf-body {
+          font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+          background: linear-gradient(135deg, #1a1a2e, #16213e, #0f3460);
+          background-size: 300% 300%;
+          animation: pf-gradientShift 12s ease infinite;
+          color: #fff;
+          line-height: 1.6;
+          min-height: 100vh;
+        }
+        @keyframes pf-gradientShift {
+          0% { background-position: 0% 50%; }
+          50% { background-position: 100% 50%; }
+          100% { background-position: 0% 50%; }
+        }
+        .pf a { color: #ffb703; text-decoration: none; }
+        .pf a:hover { text-decoration: underline; }
+
+        /* --- Layout --- */
+        .pf section, .pf header, .pf footer {
+          max-width: 1000px;
+          margin: auto;
+          padding: 3rem 1rem;
+        }
+        .pf header { text-align: center; }
+        .pf header h1 { font-size: 2.5rem; }
+        .pf header .tagline { font-size: 1.1rem; margin-top: .3rem; color: #e0e0e0; }
+        .pf header .bio { margin-top: 1rem; color: #ccc; }
+
+        /* --- Skills --- */
+        .pf .skills { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; margin-top: 2rem; }
+        .pf .skill {
+          background: rgba(255,255,255,0.05);
+          border-radius: 12px;
+          padding: 1.5rem;
+          backdrop-filter: blur(5px);
+          transition: transform 0.3s, box-shadow 0.3s;
+          box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+        }
+        .pf .skill:hover { transform: translateY(-5px) scale(1.02); box-shadow: 0 14px 28px rgba(0,0,0,0.2); }
+        .pf .skill h3 { margin-bottom: .5rem; color: #ffb703; }
+
+        /* --- Projects --- */
+        .pf .projects { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; margin-top: 2rem; }
+        .pf .project {
+          background: rgba(255,255,255,0.05);
+          border-radius: 12px;
+          padding: 1.5rem;
+          position: relative;
+          overflow: hidden;
+          transition: transform 0.3s, box-shadow 0.3s;
+          box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+        }
+        .pf .project::before {
+          content: '';
+          position: absolute;
+          inset: -40% -40% auto auto;
+          height: 120px; width: 120px;
+          background: radial-gradient(circle at center, rgba(255,183,3,.35), transparent 70%);
+          transform: rotate(25deg);
+        }
+        .pf .project:hover { transform: translateY(-5px); box-shadow: 0 14px 28px rgba(0,0,0,0.2); }
+        .pf .project h3 { color: #ffb703; margin-bottom: .3rem; }
+        .pf .tags { margin-top: .8rem; }
+        .pf .tag {
+          display: inline-block;
+          font-size: .75rem;
+          margin: .2rem;
+          padding: .3rem .6rem;
+          border-radius: 20px;
+          background: rgba(255,255,255,0.1);
+          border: 1px solid rgba(255,255,255,0.12);
+        }
+
+        /* --- Footer --- */
+        .pf footer { text-align: center; color: #aaa; font-size: .9rem; }
+
+        /* --- Small accent animations --- */
+        .pf .pulse {
+          display: inline-block;
+          width: 10px; height: 10px; border-radius: 50%;
+          background: #00ffa3; margin-right: 8px;
+          box-shadow: 0 0 0 0 rgba(0,255,163, 0.7);
+          animation: pf-pulse 2s infinite;
+        }
+        @keyframes pf-pulse {
+          0% { box-shadow: 0 0 0 0 rgba(0,255,163,0.7); }
+          70% { box-shadow: 0 0 0 14px rgba(0,255,163,0); }
+          100% { box-shadow: 0 0 0 0 rgba(0,255,163,0); }
+        }
+      `}</style>
+
+      <div className="pf pf-body" aria-label="Portfolio Page Root">
+        {/* Header */}
+        <header>
+          <h1 id="pf-name">John Francis F. Redoña</h1>
+          <p id="pf-tagline" className="tagline">Graphic Designer | Programmer | Video Editor</p>
+          <p id="pf-bio" className="bio">
+            I am a recent graduate with a Bachelor of Science in Information Technology, passionate about creative
+            problem-solving through design, programming, and video editing. I am eager to apply my skills in a professional
+            environment and contribute to impactful projects while continuing to grow and learn.
+          </p>
+          <p style={{marginTop: '1rem', opacity: 0.9}}>
+            <span className="pulse" aria-hidden /> Open to work — contact me via email or LinkedIn.
+          </p>
+        </header>
+
+        {/* Skills */}
+        <section aria-labelledby="skills-title">
+          <h2 id="skills-title">Skills & Focus</h2>
+          <div id="pf-skills" className="skills">
+            <div className="skill">
+              <h3>Graphic Design</h3>
+              <p>
+                Created digital graphics such as posters, logos, and social media content during my studies and personal projects,
+                developing a strong foundation in layout, color, and visual storytelling.
+              </p>
+            </div>
+            <div className="skill">
+              <h3>Programming</h3>
+              <p>
+                Worked on academic and personal projects including database systems, a role-playing game, and a mobile application,
+                building skills in problem-solving, coding, and application development.
+              </p>
+            </div>
+            <div className="skill">
+              <h3>Video Editing</h3>
+              <p>
+                Edited school projects, short films, and social media content, focusing on storytelling, pacing, and visual effects to
+                create engaging and polished videos.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        {/* Projects */}
+        <section aria-labelledby="projects-title">
+          <h2 id="projects-title">Projects Showcase</h2>
+          <div id="pf-projects" className="projects">
+            <div className="project">
+              <h3>Academic Presentation Project</h3>
+              <p><em>PowerPoint Presentation</em></p>
+              <p>
+                Designed and created a professional PowerPoint presentation for a school project, highlighting clear visual
+                communication, structured content flow, and engaging design elements.
+              </p>
+              <div className="tags" aria-label="Skills used in Academic Presentation Project">
+                <span className="tag">Graphic Design</span>
+                <span className="tag">Presentation Design</span>
+                <span className="tag">Content Organization</span>
+              </div>
+            </div>
+
+            <div className="project">
+              <h3>Database System</h3>
+              <p><em>Academic / Personal Project</em></p>
+              <p>Description coming soon.</p>
+            </div>
+
+            <div className="project">
+              <h3>RPG Game Project</h3>
+              <p><em>Game Dev</em></p>
+              <p>Description coming soon.</p>
+            </div>
+
+            <div className="project">
+              <h3>Mobile Application Project</h3>
+              <p><em>Android / iOS</em></p>
+              <p>Description coming soon.</p>
+            </div>
+
+            <div className="project">
+              <h3>Video Editing Collection</h3>
+              <p><em>Short Films & Social Media Edits</em></p>
+              <p>Description coming soon.</p>
+            </div>
+          </div>
+        </section>
+
+        {/* Footer */}
+        <footer id="pf-footer">
+          <p>© {new Date().getFullYear()} John Francis F. Redoña. All rights reserved.</p>
+        </footer>
+      </div>
+    </>
+  );
+}
